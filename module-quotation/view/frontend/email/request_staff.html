@@ -2,7 +2,8 @@
 <!--@vars {
 "var request_subject":"Subject",
 "var request_intro":"Introduction",
-"var request_from":"Requested from (product page / cart)",
+"var request_from":"Requested from (product page / cart / Custom Table Gallery)",
+"var is_custom_table":"Custom table request",
 "var quotation_number":"Quotation number",
 "var customer_name":"Customer name",
 "var quotation.customer_email":"Customer e-mail",
@@ -22,11 +23,11 @@
     <tr><th align="left" style="padding-right: 12px;">{{trans "E-mail"}}</th><td>{{var quotation.customer_email}}</td></tr>
     <tr><th align="left" style="padding-right: 12px;">{{trans "Phone"}}</th><td>{{var quotation.customer_phone}}</td></tr>
     {{depend quotation.customer_company}}<tr><th align="left" style="padding-right: 12px;">{{trans "Company"}}</th><td>{{var quotation.customer_company}}</td></tr>{{/depend}}
-    <tr><th align="left" style="padding-right: 12px;">{{trans "Ship to"}}</th><td>{{var destination}}</td></tr>
+    <tr><th align="left" style="padding-right: 12px;">{{if is_custom_table}}{{trans "Deliver to"}}{{else}}{{trans "Ship to"}}{{/if}}</th><td>{{var destination}}</td></tr>
 </table>
 {{layout handle="sps_quotation_email_items" quotation_id=$quotation.entity_id area="frontend"}}
 {{depend customer_message}}
-<p><strong>{{trans "Message"}}</strong><br>{{var customer_message|escape|nl2br}}</p>
+<p><strong>{{if is_custom_table}}{{trans "Requested changes"}}{{else}}{{trans "Message"}}{{/if}}</strong><br>{{var customer_message|escape|nl2br}}</p>
 {{/depend}}
 <p><a href="{{var admin_url}}">{{trans "Open the request in the admin"}}</a></p>
 

@@ -96,9 +96,21 @@ $field = static fn(string $name): string => 'quotation[' . $name . ']';
         </div>
     <?php endif; ?>
 
+    <?php $isCustomTable = $id && $quotation->getData(Q::SOURCE) === 'custom_table'; ?>
+    <?php if ($isCustomTable): ?>
+        <?php $firstItem = current($quotation->getItems()); ?>
+        <div class="message message-notice">
+            <?= $e->escapeHtml(__(
+                'Custom table request: the customer would like a table similar to %1. Enter the price of their table '
+                . '(Special Price) and the delivery (Freight) below, then send the quotation.',
+                $firstItem ? $firstItem->getName() . ' (' . $firstItem->getSku() . ')' : __('the gallery table')
+            )) ?>
+        </div>
+    <?php endif; ?>
+
     <?php if ($vm->get(Q::CUSTOMER_MESSAGE) !== ''): ?>
         <fieldset class="admin__fieldset">
-            <legend class="admin__legend"><span><?= $e->escapeHtml(__('Message from the customer')) ?></span></legend>
+            <legend class="admin__legend"><span><?= $e->escapeHtml($isCustomTable ? __('Requested changes') : __('Message from the customer')) ?></span></legend>
             <div class="sps-q-message"><?= $e->escapeHtml($vm->get(Q::CUSTOMER_MESSAGE)) ?></div>
         </fieldset>
     <?php endif; ?>

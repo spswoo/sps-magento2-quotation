@@ -4,6 +4,7 @@
 "var customer_name":"Customer name",
 "var destination":"Destination",
 "var subtotal":"Subtotal",
+"var is_custom_table":"Custom table quotation",
 "var freight_label":"Freight label",
 "var freight":"Freight",
 "var tax":"Estimated tax",
@@ -15,7 +16,11 @@
 {{template config_path="design/email/header_template"}}
 
 <p class="greeting">{{trans "Hello %name," name=$customer_name}}</p>
+{{if is_custom_table}}
+<p>{{trans "Here is the quotation for your custom table, %number. The price of your table and the delivery are reserved for you until %date." number=$quotation_number date=$expires}}</p>
+{{else}}
 <p>{{trans "Here is your quotation %number. Prices and freight are reserved for you until %date." number=$quotation_number date=$expires}}</p>
+{{/if}}
 {{layout handle="sps_quotation_email_items" quotation_id=$quotation.entity_id area="frontend"}}
 <table class="sps-quotation-totals" style="margin: 0 0 20px auto;">
     <tr><td style="padding-right: 16px;">{{trans "Subtotal"}}</td><td align="right">{{var subtotal}}</td></tr>

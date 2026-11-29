@@ -45,15 +45,38 @@ class EmailSender
         $number = (string) $quotation->getIncrementId();
         $fromCart = $quotation->getData(QuotationInterface::SOURCE) === QuotationInterface::SOURCE_CART;
         $vars['is_update'] = $updated;
-        $vars['request_subject'] = (string) ($updated
-            ? __('Updated shipping quote request %1', $number)
-            : __('New shipping quote request %1', $number));
-        $vars['request_intro'] = (string) ($updated
-            ? __('A customer updated their shipping quote request.')
-            : __('A customer requested a shipping quote.'));
-        $vars['request_from'] = (string) ($fromCart
-            ? __('Cart (%1 items)', count($quotation->getItems()))
-            : __('Product page'));
+        if ($vars['is_custom_table']) {
+            $vars['request_subject'] = (string) ($updated
+                ? __('Updated custom table quote request %1', $number)
+                : __('New custom table quote request %1', $number));
+            $vars['request_intro'] = (string) ($updated
+                ? __('A customer updated their custom table quote request.')
+                : __('A customer would like a quote for a custom table similar to the one below. Price the table and the delivery, then send the quotation.'));
+            $vars['request_from'] = (string) __('Custom Table Gallery');
+            $vars['customer_subject'] = (string) __('We received your custom table quote request %1', $number);
+            $vars['customer_intro'] = (string) __(
+                'Thank you for your custom table request. We will review the changes you asked for and e-mail you a '
+                . 'quotation for your table, including delivery or pickup. You can pay it online.'
+            );
+        } else {
+            $vars['request_subject'] = (string) ($updated
+                ? __('Updated shipping quote request %1', $number)
+                : __('New shipping quote request %1', $number));
+            $vars['request_intro'] = (string) ($updated
+                ? __('A customer updated their shipping quote request.')
+                : __('A customer requested a shipping quote.'));
+            $vars['request_from'] = (string) ($fromCart
+                ? __('Cart (%1 items)', count($quotation->getItems()))
+                : __('Product page'));
+            $vars['customer_subject'] = (string) __('We received your shipping quote request %1', $number);
+            $vars['customer_intro'] = (string) ($updated
+                ? __(
+                    'Thank you — we updated your request %1 with the items and details below. Our team will calculate '
+                    . 'the shipping and e-mail you a quotation you can pay online.',
+                    $number
+                )
+                : __('Thank you for your request. Our team will calculate the shipping and e-mail you a quotation you can pay online.'));
+        }
         foreach ($this->config->getStaffRecipients($storeId) as $to) {
             $this->send('request_staff_template', $storeId, $to, '', $vars, [], (string) $quotation->getCustomerEmail());
         }
@@ -141,6 +164,8 @@ class EmailSender
             'quotation' => $quotation,
             'store' => $store,
             'quotation_number' => (string) $quotation->getIncrementId(),
+            // requested from a Custom Table Gallery product (price on request): table wording instead of shipping
+            'is_custom_table' => $quotation->getData(QuotationInterface::SOURCE) === 'custom_table',
             'customer_name' => $quotation->getCustomerName(),
             'customer_message' => (string) $quotation->getData(QuotationInterface::CUSTOMER_MESSAGE),
             'destination' => $this->destination($quotation),

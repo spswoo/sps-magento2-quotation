@@ -13,8 +13,12 @@ All notable changes to this project are documented here. The format follows
   Hiding the price and the Add to Cart button is up to the theme.
 
 ### Changed
-- Customer request e-mail: "We received your quote request" / "Our team will prepare your quotation" (no longer
-  shipping-only wording).
+- "Requested from" Custom table (source `custom_table`): requests for "price on request" products are stored with this
+  source; staff e-mail ("New custom table quote request", "Deliver to", "Requested changes"), customer confirmation
+  ("We received your custom table quote request"), quotation and reminder e-mails ("the quotation for your custom
+  table … the price of your table and the delivery") and the admin (grid label "Custom table", notice on the
+  quotation page, "Requested changes") use custom-table wording. Shipping quote requests keep their shipping wording
+  (subject and intro built in EmailSender, so the templates need no nested {{if}}).
 
 ### Fixed
 - Quoted-freight destination check: postcodes are compared on letters and digits only, so a saved address with

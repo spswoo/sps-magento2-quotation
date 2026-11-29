@@ -1,5 +1,8 @@
-<!--@subject {{trans "We received your quote request %number" number=$quotation_number}} @-->
+<!--@subject {{var customer_subject}} @-->
 <!--@vars {
+"var customer_subject":"Subject",
+"var customer_intro":"Introduction",
+"var is_custom_table":"Custom table request",
 "var quotation_number":"Quotation number",
 "var customer_name":"Customer name",
 "var destination":"Destination",
@@ -9,12 +12,8 @@
 {{template config_path="design/email/header_template"}}
 
 <p class="greeting">{{trans "Hello %name," name=$customer_name}}</p>
-{{if is_update}}
-<p>{{trans "Thank you — we updated your request %number with the items and details below. Our team will prepare your quotation and e-mail it to you. You can pay it online." number=$quotation_number}}</p>
-{{else}}
-<p>{{trans "Thank you for your request. Our team will prepare your quotation and e-mail it to you. You can pay it online."}}</p>
-{{/if}}
-<p>{{trans "Request number: %number" number=$quotation_number}}<br>{{trans "Ship to: %destination" destination=$destination}}</p>
+<p>{{var customer_intro}}</p>
+<p>{{trans "Request number: %number" number=$quotation_number}}<br>{{if is_custom_table}}{{trans "Deliver to: %destination" destination=$destination}}{{else}}{{trans "Ship to: %destination" destination=$destination}}{{/if}}</p>
 {{layout handle="sps_quotation_email_items" quotation_id=$quotation.entity_id area="frontend"}}
 
 {{template config_path="design/email/footer_template"}}

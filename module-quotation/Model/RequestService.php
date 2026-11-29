@@ -81,6 +81,8 @@ class RequestService
         );
 
         $productId = (int) $product->getId();
+        // price-on-request products (Custom Table Gallery): "requested from" = custom_table → own e-mail/admin wording
+        $source = $product->getData('sps_price_on_request') ? 'custom_table' : QuotationInterface::SOURCE_PRODUCT;
         $quotation = $this->findOpenRequest($storeId, $contact[QuotationInterface::CUSTOMER_EMAIL], [$productId], null);
         $merged = $quotation !== null;
         if ($quotation) {
@@ -90,8 +92,11 @@ class RequestService
                 static fn(QuotationItem $existing): bool => (int) $existing->getProductId() !== $productId
             );
             $quotation->setItems(array_merge($items, [$item]));
+            if ($source === 'custom_table') {
+                $quotation->setData(QuotationInterface::SOURCE, $source);
+            }
         } else {
-            $quotation = $this->newQuotation($storeId, QuotationInterface::SOURCE_PRODUCT);
+            $quotation = $this->newQuotation($storeId, $source);
             $quotation->setItems([$item]);
         }
         return $this->finish($quotation, $contact, $customerId, $merged, (string) __('product page'));
