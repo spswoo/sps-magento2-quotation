@@ -34,7 +34,6 @@ $field = static fn(string $name): string => 'quotation[' . $name . ']';
     .sps-quotation .sku { color: #666; font-size: 1.2rem; }
     .sps-quotation .item-detail { margin-top: .25rem; color: #333; font-size: 1.2rem; white-space: pre-line; }
     .sps-quotation .item-cost { margin-top: .35rem; color: #1a6e2e; font-size: 1.2rem; }
-    .sps-quotation .item-cost button { margin-left: .5rem; padding: .1rem .6rem; font-size: 1.2rem; }
     .sps-quotation .item-option { margin-top: .5rem; }
     .sps-quotation .item-option label { display: block; font-size: 1.2rem; color: #555; }
     .sps-quotation .item-option select, .sps-quotation .item-option input { max-width: 320px; }
@@ -277,14 +276,10 @@ $field = static fn(string $name): string => 'quotation[' . $name . ']';
 
 <?php
 $config = $vm->getJsConfig();
-// Pricing hint under items that have a Cost (Catalog > product > Advanced Pricing > Cost): "Cost $X · ×MARKUP = $Y" with
-// a "Use" button that fills Special Price. Staff-only. Change the factor here (2026-11-29: 1.6, user to confirm).
-$costMarkup = 1.6;
+// Items that have a Cost (Catalog > product > Advanced Pricing > Cost) show "Cost $X" under the SKU — staff only, as a
+// pricing reference (no suggested price: the markup varies too much, user 2026-11-29).
 $texts = json_encode([
     'cost' => (string) __('Cost'),
-    'useSuggested' => (string) __('Use'),
-    'useSuggestedTitle' => (string) __('Put the suggested price into Special Price'),
-    'markup' => $costMarkup,
     'remove' => (string) __('Remove'),
     'none' => (string) __('No products found.'),
     'choose' => (string) __('-- Please Select --'),
@@ -363,19 +358,9 @@ $script = <<<JS
         product.appendChild(el('input', { type: 'hidden', name: prefix + '[original_price]', value: item.original_price ?? '' }));
         product.appendChild(el('div', {}, item.name));
         product.appendChild(el('div', { class: 'sku' }, item.sku));
-        // cost + markup hint (staff only; product Cost attribute)
-        let useSuggested = null;
-        let suggested = null;
+        // product Cost (staff only) as a pricing reference
         if (item.cost !== null && item.cost !== undefined && parseFloat(item.cost) > 0) {
-            const cost = parseFloat(item.cost);
-            suggested = Math.round(cost * t.markup);
-            const hint = el('div', { class: 'item-cost' },
-                t.cost + ' ' + money(cost) + ' · ×' + t.markup + ' = ' + money(suggested));
-            if (!cfg.locked) {
-                useSuggested = el('button', { type: 'button', class: 'action-default', title: t.useSuggestedTitle }, t.useSuggested);
-                hint.appendChild(useSuggested);
-            }
-            product.appendChild(hint);
+            product.appendChild(el('div', { class: 'item-cost' }, t.cost + ' ' + money(parseFloat(item.cost))));
         }
         product.appendChild(el('input', { type: 'hidden', name: prefix + '[extra]', value: JSON.stringify(item.extra || {}) }));
         (item.details || []).forEach((d) => {
@@ -400,12 +385,6 @@ $script = <<<JS
             title: t.priceHint
         }));
         const total = el('td', { class: 'row-total' });
-        if (useSuggested) {
-            useSuggested.addEventListener('click', () => {
-                price.querySelector('input.price').value = money(suggested);
-                updateRow(tr);
-            });
-        }
         const actions = el('td');
         if (!cfg.locked) {
             const remove = el('button', { type: 'button', class: 'action-default' }, t.remove);

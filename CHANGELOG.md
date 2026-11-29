@@ -6,9 +6,8 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
-- Admin quotation editor: items whose product has a Cost show "Cost $X · ×1.6 = $Y" with a **Use** button that puts the
-  suggested price into Special Price (markup factor `$costMarkup` in `quotation/edit.phtml`; also for products added
-  with the product search). Staff only.
+- Admin quotation editor: items whose product has a Cost show "Cost $X" under the SKU as a pricing reference (also for
+  products added with the product search). Staff only; no suggested price (markups vary too much).
 - "Price on request" products (product attribute `sps_price_on_request`, Yes/No — created by the store for now, a data
   patch follows): the product page request dialog works for them too, titled "Request a quote for a similar table"
   (no quantity field, "What would you like changed?" message, own success message), and they cannot be added to a
