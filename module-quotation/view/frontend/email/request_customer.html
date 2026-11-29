@@ -1,4 +1,4 @@
-<!--@subject {{trans "We received your shipping quote request %number" number=$quotation_number}} @-->
+<!--@subject {{trans "We received your quote request %number" number=$quotation_number}} @-->
 <!--@vars {
 "var quotation_number":"Quotation number",
 "var customer_name":"Customer name",
@@ -10,9 +10,9 @@
 
 <p class="greeting">{{trans "Hello %name," name=$customer_name}}</p>
 {{if is_update}}
-<p>{{trans "Thank you — we updated your request %number with the items and details below. Our team will calculate the shipping and e-mail you a quotation you can pay online." number=$quotation_number}}</p>
+<p>{{trans "Thank you — we updated your request %number with the items and details below. Our team will prepare your quotation and e-mail it to you. You can pay it online." number=$quotation_number}}</p>
 {{else}}
-<p>{{trans "Thank you for your request. Our team will calculate the shipping and e-mail you a quotation you can pay online."}}</p>
+<p>{{trans "Thank you for your request. Our team will prepare your quotation and e-mail it to you. You can pay it online."}}</p>
 {{/if}}
 <p>{{trans "Request number: %number" number=$quotation_number}}<br>{{trans "Ship to: %destination" destination=$destination}}</p>
 {{layout handle="sps_quotation_email_items" quotation_id=$quotation.entity_id area="frontend"}}

@@ -35,7 +35,9 @@ class RequestForm implements ArgumentInterface
 
     public function isAvailable(?Product $product): bool
     {
-        return $product !== null && $this->config->isRequestFormEnabled() && $this->checker->isProductFlagged($product);
+        // quote-required products, and "price on request" products (sps_price_on_request: Custom Table Gallery)
+        return $product !== null && $this->config->isRequestFormEnabled()
+            && ($this->checker->isProductFlagged($product) || (bool) $product->getData('sps_price_on_request'));
     }
 
     public function getSubmitUrl(): string

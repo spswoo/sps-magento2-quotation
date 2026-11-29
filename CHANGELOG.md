@@ -5,6 +5,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- "Price on request" products (product attribute `sps_price_on_request`, Yes/No — created by the store for now, a data
+  patch follows): the product page request dialog works for them too, titled "Request a quote for a similar table"
+  (no quantity field, "What would you like changed?" message, own success message), and they cannot be added to a
+  cart (storefront, REST, reorder…) except when a quotation cart is built or in admin-created orders (super mode).
+  Hiding the price and the Add to Cart button is up to the theme.
+
+### Changed
+- Customer request e-mail: "We received your quote request" / "Our team will prepare your quotation" (no longer
+  shipping-only wording).
+
 ### Fixed
 - Quoted-freight destination check: postcodes are compared on letters and digits only, so a saved address with
   stray punctuation (e.g. "B4E3N8. ") still matches the quoted "B4E 3N8" and the quoted freight is offered at checkout.

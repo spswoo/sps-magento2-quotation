@@ -77,9 +77,14 @@ class Submit implements HttpPostActionInterface
             $merged = (bool) $quotation->getData('merged');
             return $result->setData([
                 'success' => true,
-                'message' => $merged
-                    ? (string) __('Your request %1 has been updated.', $quotation->getIncrementId())
-                    : $this->successMessage($storeId),
+                'message' => match (true) {
+                    $merged => (string) __('Your request %1 has been updated.', $quotation->getIncrementId()),
+                    (bool) $product->getData('sps_price_on_request') => (string) __(
+                        'Thank you! We received your request %1 and will e-mail you a quote for your table shortly.',
+                        $quotation->getIncrementId()
+                    ),
+                    default => $this->successMessage($storeId),
+                },
                 'number' => $quotation->getIncrementId(),
                 'merged' => $merged,
             ]);

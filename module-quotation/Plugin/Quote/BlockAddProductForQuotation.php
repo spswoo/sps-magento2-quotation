@@ -36,7 +36,29 @@ class BlockAddProductForQuotation
      */
     public function beforeAddProduct(Quote $subject, $product, $request = null, $processMode = null): void
     {
-        if ($this->cartBuilder->isBuilding() || !$subject->getId()) {
+        if ($this->cartBuilder->isBuilding()) {
+            return;                                    // paying a quotation: quoted items may be price-on-request
+        }
+        // "Price on request" products (Custom Table Gallery) are sold only through a quotation; admin-created orders
+        // (super mode) may still add them
+        if ($product instanceof Product && !$subject->getIsSuperMode()) {
+            $priceOnRequest = $product->getData('sps_price_on_request');
+            if ($priceOnRequest === null && $product->getId()) {
+                $priceOnRequest = $product->getResource()->getAttributeRawValue(
+                    (int) $product->getId(),
+                    'sps_price_on_request',
+                    (int) $subject->getStoreId()
+                );
+                $priceOnRequest = is_array($priceOnRequest) ? reset($priceOnRequest) : $priceOnRequest;
+            }
+            if ($priceOnRequest) {
+                throw new LocalizedException(__(
+                    '%1 is built to order. Please use "Request a Quote for a Similar Table" on the product page.',
+                    $product->getName()
+                ));
+            }
+        }
+        if (!$subject->getId()) {
             return;
         }
         $quotation = $this->resolver->getForCart($subject);

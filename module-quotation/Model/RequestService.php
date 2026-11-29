@@ -64,7 +64,7 @@ class RequestService
      */
     public function create(Product $product, array $input, int $storeId, ?int $customerId): QuotationInterface
     {
-        if (!$this->checker->isProductFlagged($product, $storeId)) {
+        if (!$this->checker->isProductFlagged($product, $storeId) && !$product->getData('sps_price_on_request')) {
             throw new LocalizedException(__('Quotes cannot be requested for this product.'));
         }
         $contact = $this->contact($input, $storeId);
