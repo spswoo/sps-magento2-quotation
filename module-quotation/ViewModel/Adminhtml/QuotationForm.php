@@ -170,11 +170,15 @@ class QuotationForm implements ArgumentInterface
         foreach ($quotation->getItems() as $item) {
             /** @var QuotationItem $item */
             $definitions = [];
+            $cost = null;
             if ($item->getProductId()) {
                 try {
                     /** @var Product $product */
                     $product = $this->productRepository->getById((int) $item->getProductId(), false, $quotation->getStoreId());
                     $definitions = $this->itemOptions->getDefinitions($product);
+                    // product Cost (admin only) → cost + markup hint in the editor
+                    $cost = $product->getData('cost') !== null && $product->getData('cost') !== ''
+                        ? (float) $product->getData('cost') : null;
                 } catch (\Throwable) {
                     $definitions = [];
                 }
@@ -188,6 +192,7 @@ class QuotationForm implements ArgumentInterface
                 'original_price' => $item->getOriginalPrice(),
                 'options' => $item->getBuyRequestOptions()['options'] ?? new \stdClass(),
                 'definitions' => $definitions,
+                'cost' => $cost,
                 // passed back unchanged on save; details = what the customer's cart showed (read-only)
                 'extra' => $this->itemOptions->getExtra($item->getBuyRequestOptions()) ?: new \stdClass(),
                 'details' => $this->extraLabels($item->getBuyRequestOptions()),

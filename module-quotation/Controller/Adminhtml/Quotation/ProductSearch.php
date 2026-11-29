@@ -45,7 +45,7 @@ class ProductSearch extends Action implements HttpGetActionInterface
         $like = '%' . addcslashes($term, '%_\\') . '%';
         $collection = $this->collectionFactory->create()
             ->setStoreId($storeId)
-            ->addAttributeToSelect(['name', 'price', 'special_price', 'special_from_date', 'special_to_date'])
+            ->addAttributeToSelect(['name', 'price', 'special_price', 'special_from_date', 'special_to_date', 'cost'])
             ->addAttributeToFilter('type_id', ['in' => [Type::TYPE_SIMPLE, Type::TYPE_VIRTUAL]])
             ->addAttributeToFilter([
                 ['attribute' => 'sku', 'like' => $like],
@@ -61,6 +61,8 @@ class ProductSearch extends Action implements HttpGetActionInterface
                 'sku' => (string) $product->getSku(),
                 'name' => (string) $product->getName(),
                 'original_price' => round((float) $product->getFinalPrice(), 2),
+                'cost' => $product->getData('cost') !== null && $product->getData('cost') !== ''
+                    ? round((float) $product->getData('cost'), 2) : null,
                 'definitions' => $this->itemOptions->getDefinitions($product),
             ];
         }
