@@ -114,6 +114,7 @@ class FormHandler
             /** @var QuotationItem $item */
             $item = $this->itemFactory->create();
             $original = $this->amount($row['original_price'] ?? null) ?? (float) $product->getFinalPrice($qty);
+            $price = $this->amount($row['price'] ?? null) ?? $original;
             $item->addData([
                 'product_id' => $productId,
                 'sku' => (string) $product->getSku(),
@@ -121,8 +122,13 @@ class FormHandler
                 'qty' => $qty,
                 'original_price' => $original,
                 // no quoted price entered → the catalog price (only the freight is being quoted)
-                'price' => $this->amount($row['price'] ?? null) ?? $original,
+                'price' => $price,
             ]);
+            // "price on request" products (Custom Table Gallery) have no real catalog price: the quotation may be saved,
+            // but not sent, until a price is entered (checked by the Save controller; not a table column, not stored)
+            if ($price <= 0 && $product->getData('sps_price_on_request')) {
+                $item->setData('needs_price', true);
+            }
             $options = is_array($row['options'] ?? null) ? $row['options'] : [];
             // configuration the editor doesn't edit (e.g. from a cart request) is passed through unchanged
             $extra = json_decode((string) ($row['extra'] ?? ''), true);

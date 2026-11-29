@@ -58,6 +58,16 @@ class Save extends Action implements HttpPostActionInterface
                 if (!$this->_authorization->isAllowed('SPS_Quotation::send')) {
                     throw new LocalizedException(__('You are not allowed to send quotations.'));
                 }
+                foreach ($quotation->getItems() as $item) {
+                    if ($item->getData('needs_price')) {
+                        throw new LocalizedException(__(
+                            'Quotation %1 was saved but NOT sent: enter the price of %2 in Special Price '
+                            . '(custom tables have no catalog price).',
+                            $quotation->getIncrementId(),
+                            $item->getName()
+                        ));
+                    }
+                }
                 $this->sender->send($quotation);
                 $this->messageManager->addSuccessMessage(
                     __('Quotation %1 was e-mailed to %2.', $quotation->getIncrementId(), $quotation->getCustomerEmail())
