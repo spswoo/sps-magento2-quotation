@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Additional payment for an existing order: "Request Additional Payment" button on the admin order page (not for
+  cancelled orders; needs Quotations > Create and Edit) opens a new quotation pre-filled from the order (customer,
+  ship-to address, store, charge label "Additional delivery charge for order #…", one $0 placeholder item). Staff
+  enter the amount as Freight Charge and Save & Send; sending without an amount is refused. The customer pays
+  through the usual link; the charge is the new order's shipping amount (taxed with the shipping tax class).
+  New column `sps_quotation.parent_order_id`, source `extra_payment` (grid "Additional payment"), config group
+  `sps_quotation/additional_payment` (placeholder product SKU, default label with `{order}`). Internal comments on
+  the original order when the request is e-mailed and when it is paid, and on the new order; the order page lists
+  the order's additional payments (status, amount, paid order). Quotation and reminder e-mails use their own
+  subject and intro and leave out the item table and subtotal.
 - Admin quotation editor: items whose product has a Cost show "Cost $X" under the SKU as a pricing reference (also for
   products added with the product search). Staff only; no suggested price (markups vary too much).
 - "Price on request" products (product attribute `sps_price_on_request`, Yes/No — created by the store for now, a data
@@ -15,6 +25,9 @@ All notable changes to this project are documented here. The format follows
   Hiding the price and the Add to Cart button is up to the theme.
 
 ### Changed
+- Quotation and reminder e-mails: subject and intro come from EmailSender (`quotation_subject`/`quotation_intro`,
+  `reminder_subject`/`reminder_intro`; wording for shipping quotes and custom tables unchanged) and the item table +
+  subtotal are wrapped in `{{if show_items}}`. Customised copies of these templates in the admin need the same change.
 - "Requested from" Custom table (source `custom_table`): requests for "price on request" products are stored with this
   source; staff e-mail ("New custom table quote request", "Deliver to", "Requested changes"), customer confirmation
   ("We received your custom table quote request"), quotation and reminder e-mails ("the quotation for your custom

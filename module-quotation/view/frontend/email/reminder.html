@@ -1,10 +1,15 @@
-<!--@subject {{trans "Reminder: your quotation %number expires on %date" number=$quotation_number date=$expires}} @-->
+<!--@subject {{var reminder_subject}} @-->
 <!--@vars {
 "var quotation_number":"Quotation number",
 "var customer_name":"Customer name",
 "var destination":"Destination",
 "var subtotal":"Subtotal",
 "var is_custom_table":"Custom table quotation",
+"var is_additional_payment":"Additional payment for an order",
+"var show_items":"Show the item table",
+"var parent_order_number":"Order number (additional payment)",
+"var reminder_subject":"Subject",
+"var reminder_intro":"Intro",
 "var freight_label":"Freight label",
 "var freight":"Freight",
 "var tax":"Estimated tax",
@@ -16,14 +21,12 @@
 {{template config_path="design/email/header_template"}}
 
 <p class="greeting">{{trans "Hello %name," name=$customer_name}}</p>
-{{if is_custom_table}}
-<p>{{trans "A reminder that the quotation for your custom table, %number, is reserved for you until %date. Use the button below to review and pay — this link replaces the one in our earlier e-mail." number=$quotation_number date=$expires}}</p>
-{{else}}
-<p>{{trans "A reminder that your quotation %number is reserved for you until %date. Use the button below to review and pay — this link replaces the one in our earlier e-mail." number=$quotation_number date=$expires}}</p>
-{{/if}}
+<p>{{var reminder_intro}}</p>
+{{if show_items}}
 {{layout handle="sps_quotation_email_items" quotation_id=$quotation.entity_id area="frontend"}}
+{{/if}}
 <table class="sps-quotation-totals" style="margin: 0 0 20px auto;">
-    <tr><td style="padding-right: 16px;">{{trans "Subtotal"}}</td><td align="right">{{var subtotal}}</td></tr>
+    {{if show_items}}<tr><td style="padding-right: 16px;">{{trans "Subtotal"}}</td><td align="right">{{var subtotal}}</td></tr>{{/if}}
     <tr><td style="padding-right: 16px;">{{var freight_label}} ({{var destination}})</td><td align="right">{{var freight}}</td></tr>
     <tr><td style="padding-right: 16px;">{{trans "Estimated tax"}}</td><td align="right">{{var tax}}</td></tr>
     <tr><td style="padding-right: 16px;"><strong>{{trans "Estimated total"}}</strong></td><td align="right"><strong>{{var grand_total}}</strong></td></tr>

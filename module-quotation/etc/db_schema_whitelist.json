@@ -34,14 +34,16 @@
             "sent_at": true,
             "reminder_sent_at": true,
             "source": true,
-            "source_quote_id": true
+            "source_quote_id": true,
+            "parent_order_id": true
         },
         "index": {
             "SPS_QUOTATION_STATUS": true,
             "SPS_QUOTATION_CUSTOMER_EMAIL": true,
             "SPS_QUOTATION_QUOTE_ID": true,
             "SPS_QUOTATION_ORDER_ID": true,
-            "SPS_QUOTATION_SOURCE_QUOTE_ID": true
+            "SPS_QUOTATION_SOURCE_QUOTE_ID": true,
+            "SPS_QUOTATION_PARENT_ORDER_ID": true
         },
         "constraint": {
             "PRIMARY": true,

@@ -6,20 +6,60 @@
  * @var \Magento\Backend\Block\Template $block
  * @var \Magento\Framework\Escaper $escaper
  */
+
+use SPS\Quotation\Api\Data\QuotationInterface as Q;
+
 /** @var \SPS\Quotation\ViewModel\Adminhtml\OrderQuotation $vm */
 $vm = $block->getData('view_model');
 $quotation = $vm->getQuotation();
-if (!$quotation) {
+$payments = $vm->getAdditionalPayments();
+if (!$quotation && !$payments) {
     return;
 }
 ?>
 <section class="admin__page-section">
     <div class="admin__page-section-title"><span class="title"><?= $escaper->escapeHtml(__('Quotation')) ?></span></div>
     <div class="admin__page-section-content">
-        <p>
-            <?= $escaper->escapeHtml(__('Placed from quotation')) ?>
-            <a href="<?= $escaper->escapeUrl($vm->getEditUrl($quotation)) ?>"><?= $escaper->escapeHtml($quotation->getIncrementId()) ?></a>
-            — <?= $escaper->escapeHtml(__('quoted prices and freight; no cart rules or coupons applied.')) ?>
-        </p>
+        <?php if ($quotation && $quotation->getData(Q::PARENT_ORDER_ID)): ?>
+            <p>
+                <?= $escaper->escapeHtml(__('Additional payment for order')) ?>
+                <a href="<?= $escaper->escapeUrl($vm->getOrderUrl((int) $quotation->getData(Q::PARENT_ORDER_ID))) ?>">#<?= $escaper->escapeHtml($vm->getParentOrderNumber($quotation)) ?></a>
+                — <?= $escaper->escapeHtml(__('paid through quotation')) ?>
+                <a href="<?= $escaper->escapeUrl($vm->getEditUrl($quotation)) ?>"><?= $escaper->escapeHtml($quotation->getIncrementId()) ?></a>.
+            </p>
+        <?php elseif ($quotation): ?>
+            <p>
+                <?= $escaper->escapeHtml(__('Placed from quotation')) ?>
+                <a href="<?= $escaper->escapeUrl($vm->getEditUrl($quotation)) ?>"><?= $escaper->escapeHtml($quotation->getIncrementId()) ?></a>
+                — <?= $escaper->escapeHtml(__('quoted prices and freight; no cart rules or coupons applied.')) ?>
+            </p>
+        <?php endif; ?>
+        <?php if ($payments): ?>
+            <p><strong><?= $escaper->escapeHtml(__('Additional payments requested')) ?></strong></p>
+            <table class="data-table admin__table-primary">
+                <thead><tr>
+                    <th><?= $escaper->escapeHtml(__('Quotation')) ?></th>
+                    <th><?= $escaper->escapeHtml(__('Charge')) ?></th>
+                    <th><?= $escaper->escapeHtml(__('Amount')) ?></th>
+                    <th><?= $escaper->escapeHtml(__('Status')) ?></th>
+                    <th><?= $escaper->escapeHtml(__('Paid in order')) ?></th>
+                </tr></thead>
+                <tbody>
+                <?php foreach ($payments as $payment): ?>
+                    <tr>
+                        <td><a href="<?= $escaper->escapeUrl($vm->getEditUrl($payment)) ?>"><?= $escaper->escapeHtml($payment->getIncrementId()) ?></a></td>
+                        <td><?= $escaper->escapeHtml((string) $payment->getData(Q::FREIGHT_LABEL)) ?></td>
+                        <td><?= $payment->getFreightAmount() === null ? '' : $escaper->escapeHtml(number_format((float) $payment->getFreightAmount(), 2) . ' + ' . __('tax')) ?></td>
+                        <td><?= $escaper->escapeHtml($vm->getStatusLabel($payment)) ?></td>
+                        <td>
+                            <?php if ($payment->getData(Q::ORDER_ID)): ?>
+                                <a href="<?= $escaper->escapeUrl($vm->getOrderUrl((int) $payment->getData(Q::ORDER_ID))) ?>"><?= $escaper->escapeHtml(__('View order')) ?></a>
+                            <?php endif; ?>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        <?php endif; ?>
     </div>
 </section>

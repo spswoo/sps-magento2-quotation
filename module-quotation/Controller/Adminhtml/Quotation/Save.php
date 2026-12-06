@@ -13,6 +13,7 @@ use Magento\Framework\Controller\Result\Redirect;
 use Magento\Framework\Exception\LocalizedException;
 use SPS\Quotation\Api\Data\QuotationInterface;
 use SPS\Quotation\Api\QuotationRepositoryInterface;
+use SPS\Quotation\Model\AdditionalPayment;
 use SPS\Quotation\Model\Adminhtml\FormHandler;
 use SPS\Quotation\Model\Quotation;
 use SPS\Quotation\Model\QuotationFactory;
@@ -30,7 +31,8 @@ class Save extends Action implements HttpPostActionInterface
         private readonly QuotationRepositoryInterface $repository,
         private readonly QuotationFactory $quotationFactory,
         private readonly FormHandler $formHandler,
-        private readonly QuotationSender $sender
+        private readonly QuotationSender $sender,
+        private readonly AdditionalPayment $additionalPayment
     ) {
         parent::__construct($context);
     }
@@ -68,10 +70,27 @@ class Save extends Action implements HttpPostActionInterface
                         ));
                     }
                 }
+                $parentOrderId = (int) $quotation->getData(QuotationInterface::PARENT_ORDER_ID);
+                if ($parentOrderId && (float) $quotation->getFreightAmount() <= 0) {
+                    throw new LocalizedException(__(
+                        'Quotation %1 was saved but NOT sent: enter the amount of the additional payment in Freight Charge.',
+                        $quotation->getIncrementId()
+                    ));
+                }
                 $this->sender->send($quotation);
                 $this->messageManager->addSuccessMessage(
                     __('Quotation %1 was e-mailed to %2.', $quotation->getIncrementId(), $quotation->getCustomerEmail())
                 );
+                if ($parentOrderId) {
+                    $this->additionalPayment->addOrderComment($parentOrderId, (string) __(
+                        'Additional payment requested: quotation %1 — %2: %3 + tax (total %4), e-mailed to %5.',
+                        $quotation->getIncrementId(),
+                        $quotation->getData(QuotationInterface::FREIGHT_LABEL),
+                        number_format((float) $quotation->getFreightAmount(), 2),
+                        number_format((float) $quotation->getData(QuotationInterface::GRAND_TOTAL), 2),
+                        $quotation->getCustomerEmail()
+                    ));
+                }
             }
             return $redirect->setPath('*/*/edit', ['id' => $quotation->getId()]);
         } catch (LocalizedException $e) {

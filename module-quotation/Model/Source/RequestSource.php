@@ -21,6 +21,7 @@ class RequestSource implements OptionSourceInterface
             Q::SOURCE_CART => __('Cart'),
             Q::SOURCE_ADMIN => __('Admin'),
             'custom_table' => __('Custom table'),   // price-on-request product (Custom Table Gallery)
+            Q::SOURCE_EXTRA_PAYMENT => __('Additional payment'),   // for an existing order (order page button)
         ];
     }
 

@@ -24,6 +24,10 @@ bulky equipment.
 - E-mail the quotation with a secure checkout link. The link opens the normal checkout with the quoted items,
   prices and freight; the quote is final (no coupons or cart rules), freight is locked to the quoted destination.
 - Guests pay without creating an account; any installed payment method works.
+- Additional payment for an existing order (order page > "Request Additional Payment"): a quotation pre-filled
+  from the order for a charge found after the order was placed (e.g. a remote-area delivery surcharge). The charge
+  is the quoted freight (stored as the new order's shipping), the order line is a $0 placeholder product
+  (Stores > Configuration > Sales > Quotations > Additional Payment for an Order); both orders get a comment.
 - Hyvä theme and Hyvä Checkout support; core module is theme-agnostic (Luma templates welcome).
 
 ## Packages

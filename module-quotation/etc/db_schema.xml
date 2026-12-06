@@ -45,6 +45,7 @@
         <column xsi:type="timestamp" name="reminder_sent_at" on_update="false" nullable="true" comment="Expiry reminder sent"/>
         <column xsi:type="varchar" name="source" length="16" nullable="true" comment="Where it was requested: product, cart, admin"/>
         <column xsi:type="int" name="source_quote_id" unsigned="true" nullable="true" comment="Customer cart a cart request came from (informational; not the quotation cart)"/>
+        <column xsi:type="int" name="parent_order_id" unsigned="true" nullable="true" comment="Order an additional payment is requested for (source extra_payment)"/>
         <constraint xsi:type="primary" referenceId="PRIMARY">
             <column name="entity_id"/>
         </constraint>
@@ -69,6 +70,9 @@
         </index>
         <index referenceId="SPS_QUOTATION_SOURCE_QUOTE_ID" indexType="btree">
             <column name="source_quote_id"/>
+        </index>
+        <index referenceId="SPS_QUOTATION_PARENT_ORDER_ID" indexType="btree">
+            <column name="parent_order_id"/>
         </index>
     </table>
     <table name="sps_quotation_item" resource="default" engine="innodb" comment="SPS Quotation Item">

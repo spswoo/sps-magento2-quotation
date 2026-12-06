@@ -30,7 +30,8 @@ class EmailSender
         private readonly PriceCurrencyInterface $priceCurrency,
         private readonly TimezoneInterface $timezone,
         private readonly BackendUrl $backendUrl,
-        private readonly LoggerInterface $logger
+        private readonly LoggerInterface $logger,
+        private readonly AdditionalPayment $additionalPayment
     ) {
     }
 
@@ -160,12 +161,54 @@ class EmailSender
         $currency = (string) ($quotation->getData(QuotationInterface::CURRENCY_CODE) ?: $store->getBaseCurrencyCode());
         $format = fn($amount): string => (string) $this->priceCurrency->format((float) $amount, false, 2, $store, $currency);
         $expires = $quotation->getExpiresAt();
+        $expiresText = $expires ? $this->timezone->formatDate($expires, \IntlDateFormatter::LONG) : '';
+        $number = (string) $quotation->getIncrementId();
+        $isCustomTable = $quotation->getData(QuotationInterface::SOURCE) === 'custom_table';
+        $parentOrderId = (int) $quotation->getData(QuotationInterface::PARENT_ORDER_ID);
+        $parentOrder = $parentOrderId ? $this->additionalPayment->getOrderNumber($parentOrderId) : '';
+        // subject + intro per kind, built here so the templates need no nested {{if}}
+        if ($parentOrderId) {
+            $quotationSubject = __('Additional payment for your order #%1', $parentOrder);
+            $quotationIntro = __(
+                'An additional charge applies to your order #%1: %2. You can review and pay it securely with the button '
+                . 'below until %3 — no need to call us or give your card details by phone.',
+                $parentOrder,
+                (string) $quotation->getData(QuotationInterface::FREIGHT_LABEL),
+                $expiresText
+            );
+            $reminderSubject = __('Reminder: additional payment for your order #%1', $parentOrder);
+            $reminderIntro = __(
+                'A reminder that the additional charge for your order #%1 (%2) is still open until %3. Use the button '
+                . 'below to review and pay — this link replaces the one in our earlier e-mail.',
+                $parentOrder,
+                (string) $quotation->getData(QuotationInterface::FREIGHT_LABEL),
+                $expiresText
+            );
+        } elseif ($isCustomTable) {
+            $quotationSubject = __('Your quotation %1 from %2', $number, $store->getFrontendName());
+            $quotationIntro = __('Here is the quotation for your custom table, %1. The price of your table and the delivery are reserved for you until %2.', $number, $expiresText);
+            $reminderSubject = __('Reminder: your quotation %1 expires on %2', $number, $expiresText);
+            $reminderIntro = __('A reminder that the quotation for your custom table, %1, is reserved for you until %2. Use the button below to review and pay — this link replaces the one in our earlier e-mail.', $number, $expiresText);
+        } else {
+            $quotationSubject = __('Your quotation %1 from %2', $number, $store->getFrontendName());
+            $quotationIntro = __('Here is your quotation %1. Prices and freight are reserved for you until %2.', $number, $expiresText);
+            $reminderSubject = __('Reminder: your quotation %1 expires on %2', $number, $expiresText);
+            $reminderIntro = __('A reminder that your quotation %1 is reserved for you until %2. Use the button below to review and pay — this link replaces the one in our earlier e-mail.', $number, $expiresText);
+        }
         return [
+            // additional payment for an existing order: no item table / subtotal (only the $0 placeholder)
+            'is_additional_payment' => (bool) $parentOrderId,
+            'show_items' => !$parentOrderId,
+            'parent_order_number' => $parentOrder,
+            'quotation_subject' => (string) $quotationSubject,
+            'quotation_intro' => (string) $quotationIntro,
+            'reminder_subject' => (string) $reminderSubject,
+            'reminder_intro' => (string) $reminderIntro,
             'quotation' => $quotation,
             'store' => $store,
-            'quotation_number' => (string) $quotation->getIncrementId(),
+            'quotation_number' => $number,
             // requested from a Custom Table Gallery product (price on request): table wording instead of shipping
-            'is_custom_table' => $quotation->getData(QuotationInterface::SOURCE) === 'custom_table',
+            'is_custom_table' => $isCustomTable,
             'customer_name' => $quotation->getCustomerName(),
             'customer_message' => (string) $quotation->getData(QuotationInterface::CUSTOMER_MESSAGE),
             'destination' => $this->destination($quotation),
@@ -174,7 +217,7 @@ class EmailSender
             'freight_label' => (string) $quotation->getData(QuotationInterface::FREIGHT_LABEL),
             'tax' => $format($quotation->getData(QuotationInterface::TAX_AMOUNT)),
             'grand_total' => $format($quotation->getData(QuotationInterface::GRAND_TOTAL)),
-            'expires' => $expires ? $this->timezone->formatDate($expires, \IntlDateFormatter::LONG) : '',
+            'expires' => $expiresText,
             'admin_url' => $this->backendUrl->getUrl('sps_quotation/quotation/edit', ['id' => $quotation->getId(), '_nosecret' => true]),
         ];
     }

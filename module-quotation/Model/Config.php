@@ -95,6 +95,18 @@ class Config
         return (string) $this->value('general/freight_label', $store);
     }
 
+    /** SKU of the $0 placeholder product an additional-payment quotation carries (the amount is the freight). */
+    public function getAdditionalPaymentSku($store = null): string
+    {
+        return trim((string) $this->value('additional_payment/product_sku', $store));
+    }
+
+    /** Default label of the charge; {order} = the original order number. */
+    public function getAdditionalPaymentLabel($store = null): string
+    {
+        return (string) $this->value('additional_payment/freight_label', $store);
+    }
+
     public function getEmailIdentity($store = null): string
     {
         return (string) ($this->value('email/identity', $store) ?: 'sales');

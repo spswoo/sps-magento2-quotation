@@ -35,6 +35,18 @@
                     <label>Quotation Number Prefix</label>
                 </field>
             </group>
+            <group id="additional_payment" translate="label comment" sortOrder="15" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Additional Payment for an Order</label>
+                <comment>Sales > Orders > order > "Request Additional Payment": a quotation for an extra charge on an existing order (e.g. a beyond-point delivery surcharge), paid by the customer through the e-mailed link. The charge is the quotation's freight; the order line is a $0 placeholder product.</comment>
+                <field id="product_sku" translate="label comment" type="text" sortOrder="10" showInDefault="1" showInWebsite="1">
+                    <label>Placeholder Product SKU</label>
+                    <comment>Enabled simple product, price 0, not visible individually, stock not managed, assigned to the website.</comment>
+                </field>
+                <field id="freight_label" translate="label comment" type="text" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Default Charge Label</label>
+                    <comment>Shown to the customer (e-mail, checkout, order). {order} = the original order number. Staff can change it per request.</comment>
+                </field>
+            </group>
             <group id="request" translate="label" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
                 <label>Quote Request Form</label>
                 <comment><![CDATA[Shown on products with <strong>Shipping Quote Required = Yes</strong>.]]></comment>

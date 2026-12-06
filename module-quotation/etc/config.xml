@@ -42,6 +42,10 @@
                 <number_prefix>Q</number_prefix>
                 <freight_label>Freight (as quoted)</freight_label>
             </general>
+            <additional_payment>
+                <product_sku>sps-additional-payment</product_sku>
+                <freight_label>Additional delivery charge for order #{order}</freight_label>
+            </additional_payment>
             <request>
                 <enabled>1</enabled>
                 <intro>Tell us where the item is going and we'll e-mail you a shipping quote.</intro>

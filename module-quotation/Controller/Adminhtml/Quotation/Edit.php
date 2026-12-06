@@ -10,9 +10,11 @@ namespace SPS\Quotation\Controller\Adminhtml\Quotation;
 use Magento\Backend\App\Action;
 use Magento\Framework\App\Action\HttpGetActionInterface;
 use Magento\Framework\Controller\ResultInterface;
+use Magento\Framework\Exception\LocalizedException;
 use Magento\Framework\Exception\NoSuchEntityException;
 use Magento\Framework\View\Result\PageFactory;
 use SPS\Quotation\Api\QuotationRepositoryInterface;
+use SPS\Quotation\Model\AdditionalPayment;
 
 class Edit extends Action implements HttpGetActionInterface
 {
@@ -21,7 +23,8 @@ class Edit extends Action implements HttpGetActionInterface
     public function __construct(
         Action\Context $context,
         private readonly PageFactory $pageFactory,
-        private readonly QuotationRepositoryInterface $repository
+        private readonly QuotationRepositoryInterface $repository,
+        private readonly AdditionalPayment $additionalPayment
     ) {
         parent::__construct($context);
     }
@@ -39,6 +42,16 @@ class Edit extends Action implements HttpGetActionInterface
             }
         } elseif (!$this->_authorization->isAllowed('SPS_Quotation::manage')) {
             return $this->resultRedirectFactory->create()->setPath('*/*/');
+        } elseif ($orderId = (int) $this->getRequest()->getParam('order_id')) {
+            // "Request Additional Payment" from the order page: the editor is pre-filled from the order
+            try {
+                $order = $this->additionalPayment->getOrder($orderId);
+                $this->additionalPayment->getProduct((int) $order->getStoreId());
+                $title = __('Additional Payment for Order #%1', $order->getIncrementId());
+            } catch (LocalizedException $e) {
+                $this->messageManager->addErrorMessage($e->getMessage());
+                return $this->resultRedirectFactory->create()->setPath('sales/order/view', ['order_id' => $orderId]);
+            }
         }
         $page = $this->pageFactory->create();
         $page->setActiveMenu('SPS_Quotation::quotations_menu');

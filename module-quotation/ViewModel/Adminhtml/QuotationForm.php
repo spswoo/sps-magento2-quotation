@@ -19,6 +19,7 @@ use Magento\Framework\View\Element\Block\ArgumentInterface;
 use Magento\Store\Model\StoreManagerInterface;
 use SPS\Quotation\Api\Data\QuotationInterface;
 use SPS\Quotation\Api\QuotationRepositoryInterface;
+use SPS\Quotation\Model\AdditionalPayment;
 use SPS\Quotation\Model\Config;
 use SPS\Quotation\Model\ItemOptions;
 use SPS\Quotation\Model\Source\RequestSource;
@@ -47,7 +48,8 @@ class QuotationForm implements ArgumentInterface
         private readonly Config $config,
         private readonly UrlInterface $url,
         private readonly AuthorizationInterface $authorization,
-        private readonly PriceCurrencyInterface $priceCurrency
+        private readonly PriceCurrencyInterface $priceCurrency,
+        private readonly AdditionalPayment $additionalPayment
     ) {
     }
 
@@ -63,6 +65,15 @@ class QuotationForm implements ArgumentInterface
                 $quotation->setData(QuotationInterface::STORE_ID, (int) $this->storeManager->getDefaultStoreView()?->getId());
                 $quotation->setData(QuotationInterface::FREIGHT_LABEL, $this->config->getDefaultFreightLabel());
                 $quotation->setItems([]);
+                $orderId = (int) $this->request->getParam('order_id');
+                if ($orderId) {
+                    // checked by the Edit controller; errors here leave an empty editor
+                    try {
+                        $this->additionalPayment->prefill($quotation, $orderId);
+                    } catch (\Throwable) {
+                        $quotation->setItems([]);
+                    }
+                }
             }
             $this->quotation = $quotation;
         }
@@ -88,6 +99,13 @@ class QuotationForm implements ArgumentInterface
             $label = (string) __('%1 (%2 items)', $label, count($quotation->getItems()));
         }
         return $label;
+    }
+
+    /** Additional payment for an existing order: [order id, order number], else null. */
+    public function getParentOrder(): ?array
+    {
+        $orderId = (int) $this->getQuotation()->getData(QuotationInterface::PARENT_ORDER_ID);
+        return $orderId ? ['id' => $orderId, 'number' => $this->additionalPayment->getOrderNumber($orderId)] : null;
     }
 
     public function isLocked(): bool

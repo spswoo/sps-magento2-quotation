@@ -47,10 +47,13 @@ interface QuotationInterface
     public const REMINDER_SENT_AT = 'reminder_sent_at';
     public const SOURCE = 'source';
     public const SOURCE_QUOTE_ID = 'source_quote_id';
+    public const PARENT_ORDER_ID = 'parent_order_id';
 
     public const SOURCE_PRODUCT = 'product';
     public const SOURCE_CART = 'cart';
     public const SOURCE_ADMIN = 'admin';
+    /** Additional payment for an existing order (e.g. a beyond-point delivery surcharge), started from the order page */
+    public const SOURCE_EXTRA_PAYMENT = 'extra_payment';
 
     /** Status values */
     public const STATUS_REQUESTED = 'requested';

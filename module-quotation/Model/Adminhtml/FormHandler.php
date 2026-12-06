@@ -14,6 +14,7 @@ use Magento\Framework\Exception\LocalizedException;
 use Magento\Framework\Exception\NoSuchEntityException;
 use Magento\Store\Model\StoreManagerInterface;
 use SPS\Quotation\Api\Data\QuotationInterface as Q;
+use SPS\Quotation\Model\AdditionalPayment;
 use SPS\Quotation\Model\ItemOptions;
 use SPS\Quotation\Model\Quotation;
 use SPS\Quotation\Model\QuotationItem;
@@ -37,7 +38,8 @@ class FormHandler
         private readonly StoreManagerInterface $storeManager,
         private readonly QuotationItemFactory $itemFactory,
         private readonly ItemOptions $itemOptions,
-        private readonly TotalsCalculator $totals
+        private readonly TotalsCalculator $totals,
+        private readonly AdditionalPayment $additionalPayment
     ) {
     }
 
@@ -50,6 +52,13 @@ class FormHandler
     {
         if ($quotation->getStatus() === Q::STATUS_ORDERED) {
             throw new LocalizedException(__('An ordered quotation cannot be changed.'));
+        }
+        // "Request Additional Payment" (order page): the link to the order is set once, when the quotation is created
+        $parentOrderId = (int) ($data[Q::PARENT_ORDER_ID] ?? 0);
+        if (!$quotation->getId() && $parentOrderId) {
+            $this->additionalPayment->getOrder($parentOrderId);
+            $quotation->setData(Q::PARENT_ORDER_ID, $parentOrderId);
+            $quotation->setData(Q::SOURCE, Q::SOURCE_EXTRA_PAYMENT);
         }
         if (!$quotation->getId() && !$quotation->getData(Q::SOURCE)) {
             $quotation->setData(Q::SOURCE, Q::SOURCE_ADMIN);
